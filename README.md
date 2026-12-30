@@ -2,7 +2,7 @@
 
 **Chat with your documents and see where every answer came from.**
 
-🔗 **Live demo:** [Open DocuMind](PASTE_YOUR_LIVE_LINK_HERE)
+🔗 **Live demo:** [Open DocuMind](https://documind-rag1.streamlit.app/)
 
 ## 📖 About
 
