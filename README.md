@@ -1,124 +1,147 @@
 # 🧠 DocuMind
 
-A Retrieval-Augmented Generation (RAG) web app. Upload PDFs, text files, Markdown or images,
-ask questions, and get streamed answers with inline citations such as `[report.pdf, p. 3]`.
-Embeddings and OCR run locally; only the question, recent chat and retrieved passages go to
-the LLM (plus an image, if you enable the Vision fallback).
+**Chat with your documents and see where every answer came from.**
 
-## Features
+🔗 **Live demo:** [Open DocuMind](PASTE_YOUR_LIVE_LINK_HERE)
 
-- [x] Multi-file upload: `.pdf`, `.txt`, `.md`, `.png`, `.jpg`, `.jpeg`, from the **+** button
-      in the message bar or the sidebar, read automatically
-- [x] Beginner-friendly start screen with one-click starter questions
-- [x] Answer length choice: Short, Detailed, Very detailed
-- [x] Small citation badges with the closest matching source line
-- [x] Dark mode switch
-- [x] Remove one file, or search only in chosen files
-- [x] One-click follow-ups and a "Quiz me" button
-- [x] Image OCR with EasyOCR, and an optional Gemini Vision fallback
-- [x] Configurable chunk size (1000) and overlap (200)
-- [x] Metadata on every chunk: source, page, media type, unique ID
-- [x] Persistent ChromaDB index with content-hash deduplication
-- [x] Hybrid search: cosine similarity + BM25, merged with Reciprocal Rank Fusion
-- [x] Grounded prompting, inline citations and a refusal guardrail
-- [x] Multi-turn memory with token streaming
-- [x] "View Retrieved Sources" drawer with text, scores and metadata
-- [x] Sidebar document list, chunk count, sliders and Clear Database
-- [x] Chat export to Markdown
-- [x] Clear messages for empty/scanned PDFs, blank images, missing keys and empty index
+## 📖 About
 
-## Architecture
+DocuMind is a Retrieval-Augmented Generation (RAG) web app. Upload PDFs, text files, Markdown
+or images, then ask questions in everyday language. It searches your files by meaning and by
+keyword, sends the best passages to Google Gemini, and shows the answer with source tags.
+
+Use it for study notes, handbooks, reports, invoices and screenshots.
+
+## ✨ Features
+
+| Feature | What it does |
+|---|---|
+| Multi-format upload | PDF, TXT, MD, PNG, JPG, JPEG |
+| Image reading (OCR) | EasyOCR, with optional Gemini Vision for charts |
+| Hybrid search | Meaning (embeddings) plus keywords (BM25), merged by rank fusion |
+| Source citations | Tags such as `report.pdf · p. 3`, the exact lines, and retrieved passages |
+| Refusal guardrail | Answers citing no retrieved source are withheld |
+| Simple explanations | Optional 💡 notes from general knowledge, marked separately |
+| Answer length | Short, Detailed, Very detailed |
+| Quick actions | Summarize, Key points, Quiz me, Tell me more, Simpler, Bullet points |
+| File management | Remove one file, search only chosen files, clear all |
+| Chat tools | Follow-up questions, streaming answers, Markdown export |
+| Friendly UI | Start guide, ➕ upload button, dark mode |
+
+## 🏗️ Architecture
 
 ```mermaid
 flowchart LR
-    A[Files & Images] --> B[Parsers / OCR]
+    A[Files and images] --> B[Parsers / OCR]
     B --> C[Chunking]
     C --> D[Embeddings + BM25]
-    D --> E[Hybrid Retrieval RRF]
+    D --> E[Hybrid retrieval]
     E --> F[Grounded LLM]
-    F --> G[Cited Answer]
+    F --> G[Cited answer]
 ```
 
-```
-app.py              Streamlit UI
-src/ingest.py       Parsing, OCR, chunking, ChromaDB, deduplication
-src/retriever.py    Semantic + BM25 retrieval, rank fusion
-src/rag_chain.py    Prompt, providers, streaming, guardrails
-src/citations.py    Citation badges and matching source lines
-src/theme.py        Dark mode styling
-```
+## 🛠️ Tech stack
 
-## Setup
+Python · Streamlit · LangChain · ChromaDB · BAAI/bge-small-en-v1.5 · rank_bm25 · pypdf ·
+EasyOCR · Google Gemini
 
-Requires Python 3.13 (the tested version).
+## 🚀 Run locally
+
+You need Python 3.13, Git and a free [Gemini API key](https://aistudio.google.com/apikey).
 
 ```bash
+git clone https://github.com/YOUR_USERNAME/documind.git
+cd documind
 python -m venv .venv
 ```
 
-Activate it:
+Activate the environment:
 
 ```powershell
-# Windows PowerShell
-.\.venv\Scripts\Activate.ps1
-# If scripts are blocked:  Set-ExecutionPolicy -Scope Process RemoteSigned
+.\.venv\Scripts\Activate.ps1      # Windows PowerShell
 ```
 
 ```bash
-# macOS / Linux
-source .venv/bin/activate
+source .venv/bin/activate         # macOS / Linux
 ```
 
-Install, configure and run:
+Install, configure and start:
 
 ```bash
 pip install -r requirements.txt
-cp .env.example .env        # PowerShell: Copy-Item .env.example .env
-# edit .env and set GEMINI_API_KEY
+cp .env.example .env              # then add your GEMINI_API_KEY in .env
 streamlit run app.py
 ```
 
-The first run downloads the embedding model and, on the first image, the EasyOCR models.
+Open `http://localhost:8501`. The first run downloads the AI models, so it takes longer.
 
-## Test cases
+## 📘 User guide
 
-Create the sample files, then upload both with the **+** button.
+1. Press **➕** beside the message bar (or use the sidebar) and pick a file.
+2. Wait for the confirmation, then ask a question or tap a suggestion.
+3. Open **Show the exact lines used** or **View Retrieved Sources** to check the answer.
+4. Change answer length, explanations or dark mode in the sidebar.
+5. Use **Download Chat (.md)** to save the conversation.
 
-`handbook.txt`:
+## ❓ Help
+
+| Problem | Fix |
+|---|---|
+| "GEMINI_API_KEY is not set" | Add the key to `.env`, or to Secrets on Streamlit Cloud |
+| PDF has no extractable text | It is scanned; upload its pages as images |
+| Image gives no text | Use a clearer image, or enable Gemini chart reading in Advanced settings |
+| "I couldn't find this..." | Reword the question, or check the right file is selected |
+| Request limit error | Your Gemini quota is used up; wait and retry |
+| `streamlit` not recognised | Activate the virtual environment first |
+
+Still stuck? Open an issue in this repository with the error message.
+
+## ☁️ Deployment (Streamlit Community Cloud)
+
+1. Sign in at [share.streamlit.io](https://share.streamlit.io) with GitHub.
+2. Create an app from this repository, branch `main`, main file `app.py`.
+3. In Advanced settings choose Python 3.13 and add these Secrets:
+
+```toml
+GEMINI_API_KEY = "your-key"
+PRIVATE_SESSIONS = "true"
+```
+
+With `PRIVATE_SESSIONS`, each visitor gets a temporary, separate index.
+
+## 📁 Project structure
 
 ```
-Project Falcon handbook.
-The deployment code for the staging server is FX-4417.
-Employees receive 24 days of paid leave per year.
+app.py              Streamlit interface
+src/ingest.py       File parsing, OCR, chunking, storage
+src/retriever.py    Hybrid search
+src/rag_chain.py    Prompt, LLM providers, guardrail
+src/citations.py    Source tags
+src/theme.py        Dark mode
+requirements.txt    Dependencies
+.env.example        Settings template
 ```
 
-`notes.png`: take a screenshot of the text "Invoice INV-2093 total: 1,250 USD".
+## 🔒 Privacy
 
-| # | Question | Expected result |
-|---|----------|-----------------|
-| 1 | What is the staging deployment code? | `FX-4417` cited as `[handbook.txt, text]` |
-| 2 | Who won the 2018 FIFA World Cup? | Exactly `I couldn't find this in the uploaded documents.` |
-| 3 | What is the total on invoice INV-2093? | `1,250 USD` cited as `[notes.png, image]` |
+Questions, recent chat and retrieved passages are sent to the LLM provider. Images are sent
+only if Gemini chart reading is enabled. Do not upload confidential files to a public demo.
 
-## EasyOCR vs. Vision LLMs
+## ⚖️ EasyOCR vs. Vision LLM
 
-| | EasyOCR (default) | Vision LLM (fallback) |
-|---|---|---|
-| Cost | Free | Uses API quota |
-| Privacy | Image stays on your machine | Image is sent to Google |
-| Speed | Works on CPU | Depends on the network |
-| Best for | Clean printed text, screenshots | Charts, diagrams, handwriting |
+EasyOCR is free, private and runs on a CPU. Vision LLMs handle charts and handwriting better,
+but use API quota and send the image to the provider.
 
-The fallback runs only when OCR finds almost no text. A chart with readable axis labels will
-therefore use OCR alone, which loses the relationships between values.
+## ⚠️ Limitations
 
-## Design notes and limitations
+- A citation shows where to check; it does not prove the answer is correct.
+- Scanned PDFs are not read with OCR.
+- OCR is set to English.
 
-- **Guardrail:** the prompt demands the refusal sentence, and code replaces any answer that
-  cites no retrieved source. It cannot prove that every cited claim is correct.
-- **Re-uploading:** the same file with the same settings is skipped; new content under the
-  same filename, or new chunk settings, replaces the old chunks.
-- **Scanned PDFs** are not OCR'd; upload their pages as images.
-- **Single user:** all browser sessions share one index. Add authentication and per-user
-  collections before hosting it publicly.
-- OCR is configured for English.
+## 🔮 Future improvements
+
+Scanned-PDF OCR, user accounts, more languages, and measured accuracy tests.
+
+## 🤝 Contributing
+
+Fork the repository, create a branch, and open a pull request.
